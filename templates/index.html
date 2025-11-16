@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>🎮 Pacman vs Ghost - 2 Player Battle Game with AI Analytics</title>
+ <style>
+ * {
+ margin: 0;
+ padding: 0;
+ box-sizing: border-box;
+ }
+
+ body {
+ font-family: 'Arial', sans-serif;
+ background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+ min-height: 100vh;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ color: white;
+ padding: 20px;
+ }
+
+ .container {
+ display: flex;
+ gap: 30px;
+ max-width: 1600px;
+ width: 100%;
+ flex-wrap: wrap;
+ justify-content: center;
+ }
+
+ .game-section {
+ background: rgba(0, 0, 0, 0.8);
+ border: 4px solid #a855f7;
+ border-radius: 15px;
+ padding: 20px;
+ box-shadow: 0 0 40px rgba(168, 85, 247, 0.5);
+ }
+
+ canvas {
+ display: block;
+ background: #000;
+ border: 2px solid #0066ff;
+ border-radius: 10px;
+ width: 100%;
+ max-width: 700px;
+ image-rendering: pixelated;
+ }
+
+ .info-panel {
+ background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+ border: 2px solid #6366f1;
+ border-radius: 15px;
+ padding: 25px;
+ width: 360px;
+ display: flex;
+ flex-direction: column;
+ gap: 20px;
+ box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+ }
+
+ .title {
+ text-align: center;
+ }
+
+ .title h1 {
+ font-size: 32px;
+ margin-bottom: 5px;
+ text-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+ }
+
+ .title p {
+ color: #a78bfa;
+ font-size: 12px;
+ text-transform: uppercase;
+ letter-spacing: 2px;
+ }
+
+ .players-container {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ }
+
+ .player-card {
+ background: linear-gradient(135deg, #312e81 0%, #1f2937 100%);
+ padding: 15px;
+ border-radius: 10px;
+ border-left: 4px solid #8b5cf6;
+ }
+
+ .player-card.ghost-player {
+ border-left-color: #ef4444;
+ }
+
+ .player-label {
+ font-size: 11px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ margin-bottom: 8px;
+ color: #a78bfa;
+ font-weight: bold;
+ }
+
+ .player-card.ghost-player .player-label {
+ color: #fca5a5;
+ }
+
+ .player-score {
+ font-size: 28px;
+ font-weight: bold;
+ color: #fbbf24;
+ text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+ margin-bottom: 5px;
+ }
+
+ .player-card.ghost-player .player-score {
+ color: #fca5a5;
+ }
+
+ .player-status {
+ font-size: 13px;
+ color: #fcd34d;
+ }
+
+ .stat-card {
+ background: linear-gradient(135deg, #7c2d12 0%, #b45309 100%);
+ padding: 12px;
+ border-radius: 8px;
+ border: 1px solid #f59e0b;
+ text-align: center;
+ }
+
+ .stat-label {
+ color: #fcd34d;
+ font-size: 11px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+
+ .stat-value {
+ font-size: 24px;
+ font-weight: bold;
+ color: #fef3c7;
+ margin-top: 3px;
+ }
+
+ .power-mode {
+ background: linear-gradient(135deg, #6b21a8 0%, #9333ea 100%);
+ padding: 10px;
+ border-radius: 8px;
+ border: 2px solid #c084fc;
+ text-align: center;
+ animation: pulse 1s infinite;
+ display: none;
+ }
+
+ .power-mode.active {
+ display: block;
+ }
+
+ .power-mode .stat-label {
+ color: #e9d5ff;
+ margin-bottom: 3px;
+ font-size: 10px;
+ }
+
+ .power-mode .stat-value {
+ font-size: 20px;
+ color: #f0abfc;
+ }
+
+ @keyframes pulse {
+ 0%, 100% { opacity: 1; }
+ 50% { opacity: 0.6; }
+ }
+
+ .controls {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+
+ button {
+ padding: 12px 20px;
+ font-size: 14px;
+ font-weight: bold;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ border: none;
+ border-radius: 8px;
+ cursor: pointer;
+ transition: all 0.3s ease;
+ text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+ }
+
+ .btn-start {
+ background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+ color: white;
+ border: 2px solid #34d399;
+ }
+
+ .btn-start:hover {
+ transform: translateY(-2px);
+ box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+ }
+
+ .btn-pause {
+ background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+ color: white;
+ border: 2px solid #fbbf24;
+ }
+
+ .btn-pause:hover {
+ transform: translateY(-2px);
+ box-shadow: 0 5px 20px rgba(245, 158, 11, 0.4);
+ }
+
+ .btn-reset {
+ background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+ color: white;
+ border: 2px solid #c084fc;
+ }
+
+ .btn-reset:hover {
+ transform: translateY(-2px);
+ box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+ }
+
+ .status {
+ background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+ padding: 15px;
+ border-radius: 10px;
+ border-left: 4px solid #fbbf24;
+ text-align: center;
+ min-height: 70px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ flex-direction: column;
+ }
+
+ .status-text {
+ font-size: 18px;
+ font-weight: bold;
+ }
+
+ .status-subtitle {
+ font-size: 12px;
+ color: #a0aec0;
+ margin-top: 5px;
+ }
+
+ .status.ready {
+ border-left-color: #10b981;
+ }
+
+ .status.playing {
+ border-left-color: #3b82f6;
+ }
+
+ .status.pacman-wins {
+ border-left-color: #fbbf24;
+ background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+ }
+
+ .status.ghost-wins {
+ border-left-color: #ef4444;
+ background: linear-gradient(135deg, #7c2d12 0%, #be123c 100%);
+ }
+
+ .legend {
+ background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+ padding: 12px;
+ border-radius: 8px;
+ font-size: 11px;
+ line-height: 1.8;
+ border: 1px solid #374151;
+ }
+
+ .legend-item {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .legend-dot {
+ width: 12px;
+ height: 12px;
+ border-radius: 50%;
+ }
+
+ .legend-dot.pacman {
+ background: #ffff00;
+ box-shadow: 0 0 5px rgba(255, 255, 0, 0.8);
+ }
+
+ .legend-dot.ghost {
+ background: #ff0000;
+ box-shadow: 0 0 5px rgba(255, 0, 0, 0.8);
+ }
+
+ .legend-dot.food {
+ background: #ffb8db;
+ }
+
+ .legend-dot.power {
+ background: #ffba55;
+ box-shadow: 0 0 8px rgba(255, 186, 85, 0.8);
+ }
+
+ .instructions {
+ background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+ padding: 12px;
+ border-radius: 8px;
+ font-size: 11px;
+ border: 1px solid #10b981;
+ line-height: 1.6;
+ }
+
+ .instructions strong {
+ color: #86efac;
+ }
+
+ /* AI Analytics Dashboard */
+ .analytics-section {
+ width: 100%;
+ background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+ border: 2px solid #6366f1;
+ border-radius: 15px;
+ padding: 25px;
+ box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+ }
+
+ .analytics-title {
+ text-align: center;
+ font-size: 24px;
+ margin-bottom: 20px;
+ color: #a78bfa;
+ text-transform: uppercase;
+ letter-spacing: 2px;
+ }
+
+ .experiment-controls {
+ display: flex;
+ justify-content: center;
+ margin-bottom: 20px;
+ gap: 15px;
+ }
+
+ .btn-experiment {
+ background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
+ color: white;
+ border: 2px solid #a78bfa;
+ padding: 12px 30px;
+ font-size: 14px;
+ font-weight: bold;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ border-radius: 8px;
+ cursor: pointer;
+ transition: all 0.3s ease;
+ }
+
+ .btn-experiment:hover:not(:disabled) {
+ transform: translateY(-2px);
+ box-shadow: 0 5px 20px rgba(109, 40, 217, 0.5);
+ }
+
+ .btn-experiment:disabled {
+ opacity: 0.5;
+ cursor: not-allowed;
+ }
+
+ .progress-bar {
+ background: rgba(0, 0, 0, 0.3);
+ border-radius: 10px;
+ height: 30px;
+ margin-bottom: 20px;
+ overflow: hidden;
+ display: none;
+ }
+
+ .progress-bar.active {
+ display: block;
+ }
+
+ .progress-fill {
+ height: 100%;
+ background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+ transition: width 0.3s ease;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-weight: bold;
+ font-size: 12px;
+ }
+
+ .results-container {
+ display: none;
+ }
+
+ .results-container.active {
+ display: block;
+ }
+
+ .results-table {
+ width: 100%;
+ background: rgba(0, 0, 0, 0.3);
+ border-radius: 10px;
+ overflow: hidden;
+ margin-bottom: 20px;
+ }
+
+ .results-table table {
+ width: 100%;
+ border-collapse: collapse;
+ }
+
+ .results-table th {
+ background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
+ padding: 12px;
+ text-align: left;
+ font-size: 12px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ color: #e9d5ff;
+ }
+
+ .results-table td {
+ padding: 10px 12px;
+ border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+ font-size: 13px;
+ }
+
+ .results-table tr:hover {
+ background: rgba(139, 92, 246, 0.1);
+ }
+
+ .results-table tr:last-child td {
+ border-bottom: none;
+ }
+
+ .metric-highlight {
+ color: #fbbf24;
+ font-weight: bold;
+ }
+
+ .pruning-section {
+ background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+ border: 2px solid #10b981;
+ border-radius: 10px;
+ padding: 20px;
+ margin-top: 20px;
+ }
+
+ .pruning-title {
+ color: #86efac;
+ font-size: 18px;
+ font-weight: bold;
+ margin-bottom: 15px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+
+ .pruning-item {
+ background: rgba(0, 0, 0, 0.3);
+ padding: 15px;
+ border-radius: 8px;
+ margin-bottom: 10px;
+ border-left: 4px solid #10b981;
+ }
+
+ .pruning-item h4 {
+ color: #a7f3d0;
+ margin-bottom: 8px;
+ font-size: 14px;
+ }
+
+ .pruning-item p {
+ font-size: 12px;
+ line-height: 1.6;
+ color: #d1fae5;
+ }
+
+ .loading-spinner {
+ display: inline-block;
+ width: 20px;
+ height: 20px;
+ border: 3px solid rgba(255, 255, 255, 0.3);
+ border-radius: 50%;
+ border-top-color: #fff;
+ animation: spin 1s ease-in-out infinite;
+ }
+
+ @keyframes spin {
+ to { transform: rotate(360deg); }
+ }
+
+ @media (max-width: 1000px) {
+ .container {
+ flex-direction: column;
+ align-items: center;
+ }
+
+ .info-panel {
+ width: 100%;
+ max-width: 600px;
+ }
+
+ .analytics-section {
+ max-width: 100%;
+ }
+
+ .results-table {
+ overflow-x: auto;
+ }
+ }
+ </style>
+</head>
+<body>
+ <div class="container">
+ <div class="game-section">
+ <canvas id="gameCanvas" width="700" height="300"></canvas>
+ </div>
+
+ <div class="info-panel">
+ <div class="title">
+ <h1>🎮 PACMAN VS GHOST</h1>
+ <p>Battle Game</p>
+ </div>
+
+ <div class="players-container">
+ <div class="player-card">
+ <div class="player-label">🟨 Player 1: Pacman (WASD)</div>
+ <div class="player-score" id="score1">0</div>
+ <div class="player-status" id="status1">Food: 0</div>
+ </div>
+ <div class="player-card ghost-player">
+ <div class="player-label">👻 Player 2: Ghost (Arrows)</div>
+ <div class="player-score" id="score2">0</div>
+ <div class="player-status" id="status2">Catches: 0</div>
+ </div>
+ </div>
+
+ <div class="power-mode" id="powerMode">
+ <div class="stat-label">⚡ PACMAN POWERED UP</div>
+ <div class="stat-value" id="powerTimer">8</div>
+ </div>
+
+ <div class="stat-card">
+ <div class="stat-label">Food Remaining</div>
+ <div class="stat-value" id="foodCount">0</div>
+ </div>
+
+ <div class="controls">
+ <button class="btn-start" id="startBtn" onclick="startGame()">▶ Start Game</button>
+ <button class="btn-pause" id="pauseBtn" onclick="togglePause()" style="display:none;">⏸ Pause</button>
+ <button class="btn-reset" id="resetBtn" onclick="resetGame()" style="display:none;">🔄 New Game</button>
+ </div>
+
+ <div class="status ready" id="status">
+ <div class="status-text">Ready for Battle?</div>
+ <div class="status-subtitle">Pacman vs Ghost!</div>
+ </div>
+
+ <div class="legend">
+ <div class="legend-item">
+ <div class="legend-dot pacman"></div>
+ <span>Pacman (P1)</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-dot ghost"></div>
+ <span>Ghost (P2)</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-dot food"></div>
+ <span>Food (+5)</span>
+ </div>
+ <div class="legend-item">
+ <div class="legend-dot power"></div>
+ <span>Power (+50)</span>
+ </div>
+ </div>
+
+ <div class="instructions">
+ <strong>Pacman (P1):</strong> W/A/S/D - Eat food & power pellets<br>
+ <strong>Ghost (P2):</strong> U/J/H/K - Catch Pacman<br>
+ <strong>Win:</strong> Pacman eats all food OR Ghost catches Pacman
+ </div>
+ </div>
+
+ <!-- AI Analytics Dashboard -->
+ <div class="analytics-section">
+ <h2 class="analytics-title">🤖 AI Agent Performance Analytics</h2>
+ 
+ <div class="experiment-controls">
+ <button class="btn-experiment" id="runExperimentsBtn" onclick="runExperiments()">
+ 🧪 Run AI Experiments
+ </button>
+ </div>
+
+ <div class="progress-bar" id="progressBar">
+ <div class="progress-fill" id="progressFill">0%</div>
+ </div>
+
+ <div class="results-container" id="resultsContainer">
+ <div class="results-table">
+ <table id="resultsTable">
+ <thead>
+ <tr>
+ <th>Agent</th>
+ <th>Win Rate (%)</th>
+ <th>Avg. Score</th>
+ <th>Avg. Depth</th>
+ <th>Nodes/Sec</th>
+ </tr>
+ </thead>
+ <tbody id="resultsTableBody">
+ </tbody>
+ </table>
+ </div>
+
+ <div class="pruning-section" id="pruningSection">
+ <div class="pruning-title">⚡ Alpha-Beta Pruning Effectiveness</div>
+ <div id="pruningContent"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ // ============ GAME CODE (Your original code) ============
+ const CELL_SIZE = 20;
+ const GAME_SPEED = 150;
+
+ let canvas = document.getElementById('gameCanvas');
+ let ctx = canvas.getContext('2d');
+ let keysPressed = {};
+ let gameLoop = null;
+
+ let game = {
+ running: false,
+ paused: false,
+ pacman: { x: 2, y: 5 },
+ ghost: { x: 23, y: 5 },
+ walls: [],
+ food: [],
+ powerPellets: [],
+ pacmanDirection: 'right',
+ pacmanNextDirection: 'right',
+ ghostDirection: 'left',
+ ghostNextDirection: 'left',
+ pacmanScore: 0,
+ ghostScore: 0,
+ pacmanPowerMode: false,
+ pacmanPowerTimer: 0,
+ foodEaten: 0,
+ ghostCatches: 0,
+ totalFood: 0,
+ gameState: 'start'
+ };
+
+ const layout = [
+ '%%%%%%%%%%%%%%%%%%%%%%%%%%%%',
+ '%P.....o..........G......%',
+ '%...........%...............%',
+ '%..%%%...%%%%.......%%%%..%',
+ '%..%%%...%.......%.....%%%%.%',
+ '%.....................%..%',
+ '%.....o...o.....o....%....%',
+ '%................G.......%',
+ '%..................%....%',
+ '%....%%%....o.....%%%%...%',
+ '%.........................%',
+ '%............o...........%',
+ '%%%%%%%%%%%%%%%%%%%%%%%%%%%%'
+ ];
+
+ function initGame() {
+ game.walls = [];
+ game.food = [];
+ game.powerPellets = [];
+ game.pacman = { x: 2, y: 5 };
+ game.ghost = { x: 23, y: 5 };
+
+ layout.forEach((row, y) => {
+ row.split('').forEach((char, x) => {
+ if (char === '%') {
+ game.walls.push({ x, y });
+ } else if (char === '.') {
+ game.food.push({ x, y });
+ } else if (char === 'o') {
+ game.powerPellets.push({ x, y });
+ }
+ });
+ });
+
+ game.totalFood = game.food.length + game.powerPellets.length;
+ game.foodEaten = 0;
+ game.ghostCatches = 0;
+ game.pacmanDirection = 'right';
+ game.pacmanNextDirection = 'right';
+ game.ghostDirection = 'left';
+ game.ghostNextDirection = 'left';
+ game.pacmanScore = 0;
+ game.ghostScore = 0;
+ game.pacmanPowerMode = false;
+ game.pacmanPowerTimer = 0;
+ }
+
+ function isWall(x, y) {
+ return game.walls.some(w => w.x === x && w.y === y) ||
+ x < 0 || x >= 28 || y < 0 || y >= 13;
+ }
+
+ function movePacman(pacman, direction, nextDirection) {
+ const directions = {
+ up: [0, -1],
+ down: [0, 1],
+ left: [-1, 0],
+ right: [1, 0]
+ };
+
+ let [dx, dy] = directions[nextDirection] || [0, 0];
+ if (!isWall(pacman.x + dx, pacman.y + dy)) {
+ direction = nextDirection;
+ pacman.x += dx;
+ pacman.y += dy;
+ } else {
+ [dx, dy] = directions[direction] || [0, 0];
+ if (!isWall(pacman.x + dx, pacman.y + dy)) {
+ pacman.x += dx;
+ pacman.y += dy;
+ }
+ }
+ return direction;
+ }
+
+ function updateGame() {
+ if (!game.running || game.paused) return;
+
+ if (keysPressed['w']) game.pacmanNextDirection = 'up';
+ if (keysPressed['s']) game.pacmanNextDirection = 'down';
+ if (keysPressed['a']) game.pacmanNextDirection = 'left';
+ if (keysPressed['d']) game.pacmanNextDirection = 'right';
+
+ if (keysPressed['u']) game.ghostNextDirection = 'up';
+ if (keysPressed['j']) game.ghostNextDirection = 'down';
+ if (keysPressed['h']) game.ghostNextDirection = 'left';
+ if (keysPressed['k']) game.ghostNextDirection = 'right';
+
+ game.pacmanDirection = movePacman(game.pacman, game.pacmanDirection, game.pacmanNextDirection);
+ game.ghostDirection = movePacman(game.ghost, game.ghostDirection, game.ghostNextDirection);
+
+ game.food = game.food.filter(f => {
+ if (f.x === game.pacman.x && f.y === game.pacman.y) {
+ game.pacmanScore += 5;
+ game.foodEaten++;
+ return false;
+ }
+ return true;
+ });
+
+ game.powerPellets = game.powerPellets.filter(p => {
+ if (p.x === game.pacman.x && p.y === game.pacman.y) {
+ game.pacmanScore += 50;
+ game.pacmanPowerMode = true;
+ game.pacmanPowerTimer = 8;
+ game.foodEaten++;
+ return false;
+ }
+ return true;
+ });
+
+ if (game.ghost.x === game.pacman.x && game.ghost.y === game.pacman.y) {
+ if (game.pacmanPowerMode) {
+ game.pacmanScore += 200;
+ game.ghost = { x: 23, y: 5 };
+ } else {
+ game.ghostScore += 100;
+ game.ghostCatches++;
+ game.running = false;
+ game.gameState = 'ghost-wins';
+ }
+ }
+
+ if (game.pacmanPowerTimer > 0) {
+ game.pacmanPowerTimer--;
+ } else {
+ game.pacmanPowerMode = false;
+ }
+
+ if (game.foodEaten === game.totalFood) {
+ game.running = false;
+ game.gameState = 'pacman-wins';
+ }
+
+ updateUI();
+ draw();
+ }
+
+ function draw() {
+ ctx.fillStyle = '#000';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ ctx.fillStyle = '#0066ff';
+ game.walls.forEach(wall => {
+ ctx.fillRect(wall.x * CELL_SIZE + 1, wall.y * CELL_SIZE + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+ });
+
+ ctx.fillStyle = '#ffb8db';
+ game.food.forEach(f => {
+ ctx.beginPath();
+ ctx.arc(f.x * CELL_SIZE + CELL_SIZE / 2, f.y * CELL_SIZE + CELL_SIZE / 2, 2, 0, Math.PI * 2);
+ ctx.fill();
+ });
+
+ ctx.fillStyle = game.pacmanPowerMode ? '#ff00ff' : '#ffba55';
+ game.powerPellets.forEach(p => {
+ ctx.beginPath();
+ ctx.arc(p.x * CELL_SIZE + CELL_SIZE / 2, p.y * CELL_SIZE + CELL_SIZE / 2, 5, 0, Math.PI * 2);
+ ctx.fill();
+ });
+
+ ctx.fillStyle = '#ffff00';
+ ctx.beginPath();
+ ctx.arc(game.pacman.x * CELL_SIZE + CELL_SIZE / 2, game.pacman.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 2 - 2, 0.3, 1.8 * Math.PI);
+ ctx.lineTo(game.pacman.x * CELL_SIZE + CELL_SIZE / 2, game.pacman.y * CELL_SIZE + CELL_SIZE / 2);
+ ctx.fill();
+
+ ctx.fillStyle = game.pacmanPowerMode ? '#0066ff' : '#ff0000';
+ ctx.fillRect(game.ghost.x * CELL_SIZE + 2, game.ghost.y * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+ ctx.fillStyle = '#fff';
+ ctx.fillRect(game.ghost.x * CELL_SIZE + 6, game.ghost.y * CELL_SIZE + 6, 3, 3);
+ ctx.fillRect(game.ghost.x * CELL_SIZE + 15, game.ghost.y * CELL_SIZE + 6, 3, 3);
+ }
+
+ function updateUI() {
+ document.getElementById('score1').textContent = game.pacmanScore;
+ document.getElementById('score2').textContent = game.ghostScore;
+ document.getElementById('status1').textContent = 'Food: ' + game.foodEaten;
+ document.getElementById('status2').textContent = 'Catches: ' + game.ghostCatches;
+ document.getElementById('foodCount').textContent = Math.max(0, game.totalFood - game.foodEaten);
+
+ let powerMode = document.getElementById('powerMode');
+ if (game.pacmanPowerMode) {
+ powerMode.classList.add('active');
+ document.getElementById('powerTimer').textContent = game.pacmanPowerTimer;
+ } else {
+ powerMode.classList.remove('active');
+ }
+
+ let status = document.getElementById('status');
+ if (game.gameState === 'playing') {
+ status.className = 'status playing';
+ status.innerHTML = '<div class="status-text">⚔️ Battle!</div><div class="status-subtitle">Pacman vs Ghost</div>';
+ } else if (game.gameState === 'paused') {
+ status.className = 'status playing';
+ status.innerHTML = '<div class="status-text">⏸ PAUSED</div>';
+ } else if (game.gameState === 'pacman-wins') {
+ status.className = 'status pacman-wins';
+ status.innerHTML = '<div class="status-text">🟨 PACMAN WINS!</div><div class="status-subtitle">Score: ' + game.pacmanScore + '</div>';
+ } else if (game.gameState === 'ghost-wins') {
+ status.className = 'status ghost-wins';
+ status.innerHTML = '<div class="status-text">👻 GHOST WINS!</div><div class="status-subtitle">Score: ' + game.ghostScore + '</div>';
+ }
+
+ if (game.gameState === 'pacman-wins' || game.gameState === 'ghost-wins') {
+ document.getElementById('startBtn').style.display = 'none';
+ document.getElementById('pauseBtn').style.display = 'none';
+ document.getElementById('resetBtn').style.display = 'block';
+ }
+ }
+
+ function startGame() {
+ game.running = true;
+ game.paused = false;
+ game.gameState = 'playing';
+ document.getElementById('startBtn').style.display = 'none';
+ document.getElementById('pauseBtn').style.display = 'block';
+ document.getElementById('resetBtn').style.display = 'none';
+
+ gameLoop = setInterval(updateGame, GAME_SPEED);
+ updateUI();
+ }
+
+ function togglePause() {
+ game.paused = !game.paused;
+ if (game.paused) {
+ game.gameState = 'paused';
+ document.getElementById('pauseBtn').textContent = '▶ Resume';
+ } else {
+ game.gameState = 'playing';
+ document.getElementById('pauseBtn').textContent = '⏸ Pause';
+ }
+ updateUI();
+ }
+
+ function resetGame() {
+ game.running = false;
+ game.paused = false;
+ game.gameState = 'start';
+ clearInterval(gameLoop);
+ initGame();
+ draw();
+ document.getElementById('startBtn').style.display = 'block';
+ document.getElementById('pauseBtn').style.display = 'none';
+ document.getElementById('pauseBtn').textContent = '⏸ Pause';
+ document.getElementById('resetBtn').style.display = 'none';
+ updateUI();
+ }
+
+ document.addEventListener('keydown', (e) => {
+ keysPressed[e.key.toLowerCase()] = true;
+ keysPressed[e.key] = true;
+ });
+
+ document.addEventListener('keyup', (e) => {
+ keysPressed[e.key.toLowerCase()] = false;
+ keysPressed[e.key] = false;
+ });
+
+ initGame();
+ draw();
+
+ // ============ AI ANALYTICS CODE ============
+ const API_BASE_URL = 'http://localhost:5000/api';
+
+ async function runExperiments() {
+ const btn = document.getElementById('runExperimentsBtn');
+ const progressBar = document.getElementById('progressBar');
+ const progressFill = document.getElementById('progressFill');
+ const resultsContainer = document.getElementById('resultsContainer');
+
+ btn.disabled = true;
+ btn.innerHTML = '<span class="loading-spinner"></span> Running Experiments...';
+ progressBar.classList.add('active');
+ resultsContainer.classList.remove('active');
+
+ try {
+ const response = await fetch(`${API_BASE_URL}/start_experiments`, {
+ method: 'POST'
+ });
+
+ if (!response.ok) {
+ throw new Error('Failed to start experiments');
+ }
+
+ pollExperimentStatus();
+ } catch (error) {
+ console.error('Error starting experiments:', error);
+ alert('Error: ' + error.message);
+ btn.disabled = false;
+ btn.innerHTML = '🧪 Run AI Experiments';
+ progressBar.classList.remove('active');
+ }
+ }
+
+ async function pollExperimentStatus() {
+ const progressBar = document.getElementById('progressBar');
+ const progressFill = document.getElementById('progressFill');
+ const btn = document.getElementById('runExperimentsBtn');
+ const resultsContainer = document.getElementById('resultsContainer');
+
+ const pollInterval = setInterval(async () => {
+ try {
+ const response = await fetch(`${API_BASE_URL}/experiment_status`);
+ const data = await response.json();
+
+ if (data.status === 'running') {
+ progressFill.style.width = data.progress + '%';
+ progressFill.textContent = data.progress + '%';
+ } else if (data.status === 'complete') {
+ clearInterval(pollInterval);
+ progressFill.style.width = '100%';
+ progressFill.textContent = '100%';
+ 
+ setTimeout(() => {
+ progressBar.classList.remove('active');
+ displayResults(data.results);
+ resultsContainer.classList.add('active');
+ btn.disabled = false;
+ btn.innerHTML = '🧪 Run AI Experiments';
+ }, 500);
+ }
+ } catch (error) {
+ console.error('Error polling status:', error);
+ clearInterval(pollInterval);
+ btn.disabled = false;
+ btn.innerHTML = '🧪 Run AI Experiments';
+ progressBar.classList.remove('active');
+ }
+ }, 500);
+ }
+
+ function displayResults(results) {
+ const tbody = document.getElementById('resultsTableBody');
+ tbody.innerHTML = '';
+
+ const mainResults = results.main_results;
+ for (const [agent, data] of Object.entries(mainResults)) {
+ const row = document.createElement('tr');
+ row.innerHTML = `
+ <td><strong>${agent}</strong></td>
+ <td><span class="metric-highlight">${data['Win Rate (%)'].toFixed(1)}%</span></td>
+ <td>${data['Avg. Score'].toFixed(1)}</td>
+ <td>${data['Avg. Search Depth'].toFixed(2)}</td>
+ <td>${Math.round(data['Nodes/Sec']).toLocaleString()}</td>
+ `;
+ tbody.appendChild(row);
+ }
+
+ const pruningContent = document.getElementById('pruningContent');
+ pruningContent.innerHTML = '';
+
+ results.pruning_effectiveness.forEach(item => {
+ const div = document.createElement('div');
+ div.className = 'pruning-item';
+ div.innerHTML = `
+ <h4>At ${item.budget}ms Time Budget:</h4>
+ <p>
+ <strong>Minimax:</strong> ${Math.round(item.minimax_nodes)} nodes<br>
+ <strong>Minimax + Alpha-Beta:</strong> ${Math.round(item.ab_nodes)} nodes<br>
+ <strong>Reduction:</strong> <span class="metric-highlight">${item.reduction.toFixed(1)}%</span> fewer nodes expanded
+ </p>
+ `;
+ pruningContent.appendChild(div);
+ });
+ }
+ </script>
+</body>
+</html>
